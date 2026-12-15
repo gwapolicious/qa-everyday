@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="QA Everyday" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>QA Everyday — Canadian Quality Assurance Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #0369a1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 16px 48px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.15);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: #ffffff;
+      border: none;
+      padding: 0;
+    }
+
+    .hero-card p {
+      margin: 0 0 16px;
+      font-size: 0.98rem;
+      opacity: 0.94;
+      max-width: 680px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feature-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .landing-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 780px) {
+      .landing-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .step-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+    }
+
+    .step-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .step-box p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: #e2e8f0;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tab-btn.owner-tab {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tab-btn.owner-tab.active {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .regulator-pill {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #115e59;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .status-pill-active {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill-ended {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.copy-btn {
+      background: #f1f5f9;
+      color: var(--primary-dark);
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    button.danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .entry-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    .entry-block {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .entry-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .entry-block strong {
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .opp-card {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .opp-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .opp-link {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-box .num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-box .lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .status-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .pdf-header {
+      display: none;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .exporting-pdf .no-print {
+      display: none !important;
+    }
+
+    .exporting-pdf .pdf-header {
+      display: block !important;
+    }
+
+    @media print {
+      .no-print, header, button, input[type="checkbox"], input[type="file"] {
+        display: none !important;
+      }
+      .pdf-header {
+        display: block !important;
+      }
+      html, body, .container {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .card {
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="no-print">
+    <div>
+      <h1>QA Everyday</h1>
+      <p id="headerSubtitle">Canada-Wide Quality Assurance &amp; Practice Reflection Portal</p>
+    </div>
+    <div class="toolbar" id="headerToolbar">
+      <label class="toggle-label" id="demoToggleWrap" style="display:none;">
+        <input type="checkbox" id="demoToggle" onchange="toggleDemo(this.checked)" />
+        Demo Intake
+      </label>
+      <button type="button" id="previewSponsorBtn" class="secondary" style="padding:6px 12px; font-size:0.82rem;" onclick="openDemoSponsorPortal()">Sponsor Portal Demo</button>
+      <button type="button" id="signOutBtn" class="secondary" style="display:none; padding:6px 12px; font-size:0.82rem;" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- SPONSOR CAMPAIGN PORTAL VIEW (?report=TOKEN or ?report=demo) -->
+    <div id="sponsorPortalView" style="display:none;">
+      <div id="sponsorReportPrintable">
+        <section class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px;">
+            <div>
+              <span id="spStatusBadge" class="status-pill-active">ACTIVE — 24 Days Remaining</span>
+              <h2 style="border:none; padding:0; margin:6px 0 2px; font-size:1.2rem;" id="spSponsorName">Sponsor Campaign Scorecard</h2>
+              <div class="status-note" style="margin:0;" id="spTargetMeta">Target Audience: Ontario (ON) • RN, RPN • 30-Day Placement</div>
+            </div>
+            <div class="no-print">
+              <button type="button" class="secondary" onclick="window.print()">Print / Save Report</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="num" id="spImpressions">0</div>
+              <div class="lbl">Verified Member Views</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="spClicks">0</div>
+              <div class="lbl">Verified Link Clicks</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="spCtr">0.0%</div>
+              <div class="lbl">Click-Through Rate (CTR)</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="spDaysLeft">30d</div>
+              <div class="lbl">Remaining in 30-Day Term</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:0.95rem; margin:16px 0 8px; color:var(--primary-dark);">Live Placement Preview (As Seen by Verified Members)</h3>
+          <div class="opp-card" style="margin-bottom:0;">
+            <div class="opp-badge" id="spPreviewBadge">Sponsored Partner</div>
+            <h3 style="margin:0 0 4px; font-size:1rem; color:#0c4a6e;" id="spPreviewHeadline">Headline</h3>
+            <p style="margin:0; font-size:0.9rem; color:#334155;" id="spPreviewDesc">Description</p>
+            <a class="opp-link" id="spPreviewLink" href="#" target="_blank" rel="noopener noreferrer">View Opportunity</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="card no-print">
+        <h2>Renew or Extend Your 30-Day Placement</h2>
+        <p style="font-size:0.92rem; color:var(--muted); margin:0 0 12px;">
+          Want to lock in another 30 days in front of verified Canadian practitioners or expand to additional provinces?
+        </p>
+        <div class="btn-row" style="margin-top:0;">
+          <a class="opp-link" style="margin-top:0; background:var(--primary);" href="mailto:partners@qaeveryday.ca?subject=Renew%2030-Day%20QA%20Everyday%20Opportunity%20Slot">Request 30-Day Renewal</a>
+          <button type="button" class="secondary" id="exitDemoSponsorBtn" style="display:none;" onclick="exitDemoSponsorPortal()">Back to Home Page</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- PUBLIC LANDING PAGE (HERO + INTERACTIVE SAMPLE INTAKE + SIGN IN) -->
+    <div id="publicLandingView">
+      <section class="hero-card">
+        <div class="hero-badge">Free for Canadian Regulated Professionals</div>
+        <h2>Complete Your Annual Quality Assurance Reflection Without the Stress</h2>
+        <p>
+          Select your province or territory and regulated profession to draft structured practice reflections on QA Everyday—then copy each answer into your annual submission or download a clean PDF record.
+        </p>
+        <div class="feature-pills">
+          <span class="feature-pill">All 13 Provinces &amp; Territories</span>
+          <span class="feature-pill">Regulated Health Professions</span>
+          <span class="feature-pill">One-Click Copy &amp; Clean PDF</span>
+          <span class="feature-pill">Zero Licence Numbers Stored</span>
+        </div>
+      </section>
+
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-num">1</div>
+          <h3>Pick Province &amp; Profession</h3>
+          <p>Switch between ON, BC, AB, QC, and all Canadian jurisdictions across nursing and allied health professions.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">2</div>
+          <h3>Draft &amp; Save Privately</h3>
+          <p>Sign in with a verified email code—no passwords or sensitive licence numbers required.</p>
+        </div>
+        <div class="step-box">
+          <div class="step-num">3</div>
+          <h3>Copy or Export Clean PDF</h3>
+          <p>Copy answers directly into your annual QA submission or export an audit-ready PDF.</p>
+        </div>
+      </div>
+
+      <div class="landing-split">
+        <section class="card" style="margin-bottom:0;">
+          <h2>Interactive Sample QA Intake (Live Preview)</h2>
+          <p class="status-note" style="margin-top:0; margin-bottom:12px;">
+            Toggle a province/territory and profession below to preview standards, competencies, and sample reflections:
+          </p>
+          <div class="grid" style="margin-bottom:10px;">
+            <label class="field" style="margin-bottom:0;">
+              Preview Province / Territory
+              <select id="landingProvSelect" onchange="renderLandingSample()">
+                <option value="ON">Ontario (ON)</option>
+                <option value="BC">British Columbia (BC)</option>
+                <option value="AB">Alberta (AB)</option>
+                <option value="QC">Québec (QC)</option>
+                <option value="MB">Manitoba (MB)</option>
+                <option value="SK">Saskatchewan (SK)</option>
+                <option value="NS">Nova Scotia (NS)</option>
+                <option value="NB">New Brunswick (NB)</option>
+                <option value="PE">Prince Edward Island (PE)</option>
+                <option value="NL">Newfoundland &amp; Labrador (NL)</option>
+                <option value="NT">Northwest Territories (NT)</option>
+                <option value="NU">Nunavut (NU)</option>
+                <option value="YT">Yukon (YT)</option>
+              </select>
+            </label>
+            <label class="field" style="margin-bottom:0;">
+              Preview Profession
+              <select id="landingProfSelect" onchange="renderLandingSample()">
+                <option value="RN">Registered Nurse (RN)</option>
+                <option value="RPN">Registered Practical Nurse / LPN</option>
+                <option value="NP">Nurse Practitioner (NP)</option>
+                <option value="RPN_PSYCH">Registered Psychiatric Nurse (RPN)</option>
+                <option value="RPh">Pharmacist / Pharmacy Tech</option>
+                <option value="PT">Physiotherapist (PT)</option>
+                <option value="OT">Occupational Therapist (OT)</option>
+                <option value="RD">Registered Dietitian (RD)</option>
+                <option value="RRT">Respiratory Therapist (RRT)</option>
+                <option value="RSW">Social Worker (RSW / MSW)</option>
+                <option value="DDS_RDH">Dentist / Dental Hygienist</option>
+                <option value="DC">Chiropractor (DC)</option>
+                <option value="RM">Midwife (RM)</option>
+                <option value="OTHER">Other Regulated Health Professional</option>
+              </select>
+            </label>
+          </div>
+          <div id="landingRegulatorBadge" class="regulator-pill">Ontario — QA Everyday Quality Assurance</div>
+          <label class="field" style="margin-bottom:10px;">
+            <span id="landingCompLabel">Practice Standard / Code of Conduct Principle</span>
+            <select id="landingCompSelect" onchange="updateLandingCompSample()"></select>
+          </label>
+          <div id="landingSampleContainer"></div>
+        </section>
+
+        <div>
+          <section class="card" id="authGateCard">
+            <h2>Free Verified Member Sign-In</h2>
+            <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0;">
+              Enter your email to receive a 6-digit verification code and start saving your private QA entries.
+            </p>
+            <div id="emailStep">
+              <label class="field">
+                Work or Personal Email Address
+                <input type="email" id="authEmailInput" placeholder="you@example.ca" />
+              </label>
+              <button type="button" style="width:100%;" onclick="sendVerificationCode()">Send 6-Digit Verification Code</button>
+            </div>
+            <div id="otpStep" style="display:none; margin-top: 12px;">
+              <label class="field">
+                Enter 6-Digit Code Sent to Your Email
+                <input type="text" id="authOtpInput" placeholder="123456" maxlength="6" />
+              </label>
+              <div class="btn-row">
+                <button type="button" onclick="verifyEmailCode()">Verify &amp; Enter QA Everyday</button>
+                <button type="button" class="secondary" onclick="resetAuthForm()">Use Different Email</button>
+              </div>
+            </div>
+            <div id="authStatusMsg" class="status-note"></div>
+          </section>
+
+          <section class="card" style="background:#f0f9ff; border-color:#bae6fd;">
+            <h2 style="color:#0c4a6e; border-bottom-color:#bae6fd;">For Education &amp; Healthcare Partners</h2>
+            <p style="font-size:0.88rem; color:#334155; margin:0 0 10px;">
+              Rent a targeted 30-day placement in the <strong>Opportunities</strong> section by province and profession, complete with a live view and click-rate scorecard link.
+            </p>
+            <div class="btn-row" style="margin-top:0;">
+              <button type="button" class="secondary" style="background:#e0f2fe; color:#0369a1;" onclick="openDemoSponsorPortal()">View Sample Sponsor Scorecard</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTHENTICATED APP WORKSPACE -->
+    <div id="appWorkspace" style="display:none;">
+      <div class="nav-tabs no-print">
+        <button type="button" class="tab-btn active" id="tabQaBtn" onclick="switchTab('qa')">My QA Intake</button>
+        <button type="button" class="tab-btn" id="tabOppBtn" onclick="switchTab('opp')">Opportunities</button>
+        <button type="button" class="tab-btn owner-tab" id="tabOwnerBtn" style="display:none;" onclick="switchTab('owner')">Owner Home Base</button>
+      </div>
+
+      <!-- TAB 1: MEMBER QA INTAKE -->
+      <div id="qaTabView">
+        <div id="printable-area">
+          <div class="pdf-header">
+            <h2 style="margin:0; color:#115e59;">QA Everyday — Quality Assurance Practice Record</h2>
+            <div id="pdfSubtitle" style="font-size:0.9rem; color:#334155; margin-top:4px;"></div>
+          </div>
+
+          <section class="card">
+            <h2>1. Province / Territory &amp; Profession Setup</h2>
+            <div id="regulatorBadge" class="regulator-pill">Ontario — QA Everyday Quality Assurance</div>
+            <div class="grid">
+              <label class="field">
+                Province / Territory
+                <select id="provinceSelect" onchange="saveProfile()">
+                  <option value="ON">Ontario (ON)</option>
+                  <option value="BC">British Columbia (BC)</option>
+                  <option value="AB">Alberta (AB)</option>
+                  <option value="QC">Quebec (QC)</option>
+                  <option value="MB">Manitoba (MB)</option>
+                  <option value="SK">Saskatchewan (SK)</option>
+                  <option value="NS">Nova Scotia (NS)</option>
+                  <option value="NB">New Brunswick (NB)</option>
+                  <option value="PE">Prince Edward Island (PE)</option>
+                  <option value="NL">Newfoundland &amp; Labrador (NL)</option>
+                  <option value="NT">Northwest Territories (NT)</option>
+                  <option value="NU">Nunavut (NU)</option>
+                  <option value="YT">Yukon (YT)</option>
+                </select>
+              </label>
+              <label class="field">
+                Profession
+                <select id="professionSelect" onchange="saveProfile()">
+                  <option value="RN">Registered Nurse (RN)</option>
+                  <option value="RPN">Registered Practical Nurse / LPN</option>
+                  <option value="NP">Nurse Practitioner (NP)</option>
+                  <option value="RPN_PSYCH">Registered Psychiatric Nurse (RPN)</option>
+                  <option value="RPh">Pharmacist / Pharmacy Tech</option>
+                  <option value="PT">Physiotherapist (PT)</option>
+                  <option value="OT">Occupational Therapist (OT)</option>
+                  <option value="RD">Registered Dietitian (RD)</option>
+                  <option value="RRT">Respiratory Therapist (RRT)</option>
+                  <option value="RSW">Social Worker (RSW / MSW)</option>
+                  <option value="DDS_RDH">Dentist / Dental Hygienist</option>
+                  <option value="DC">Chiropractor (DC)</option>
+                  <option value="RM">Midwife (RM)</option>
+                  <option value="OTHER">Other Regulated Health Professional</option>
+                </select>
+              </label>
+              <label class="field">
+                Full Name (For PDF Header)
+                <input type="text" id="userName" placeholder="Optional name" onchange="saveProfile()" />
+              </label>
+              <label class="field">
+                QA Cycle Year
+                <input type="number" id="qaYear" placeholder="2026" onchange="saveProfile()" />
+              </label>
+            </div>
+            <div class="status-note no-print" id="profileSaveNote">Verified account active.</div>
+          </section>
+
+          <section class="card no-print" id="entryFormSection">
+            <h2>2. QA Everyday Intake Questions</h2>
+            <p class="status-note" style="margin-top:0; margin-bottom:12px;">
+              Prompts and competency options below adapt to your selected province/territory and profession so you can export a clean PDF or copy each answer directly into your annual submission.
+            </p>
+            <div class="grid">
+              <label class="field">
+                Date
+                <input type="date" id="entryDate" />
+              </label>
+              <label class="field">
+                <span id="q1Label">Practice Standard / Competency</span>
+                <select id="q1Select" onchange="handleCompetencyChange()"></select>
+              </label>
+            </div>
+            <label class="field" id="q1CustomWrap" style="display:none;">
+              Specify Custom Practice Standard / Competency
+              <input type="text" id="q1CustomInput" placeholder="Enter your specific standard or competency focus..." />
+            </label>
+            <label class="field">
+              <span id="q2Label">Practice Reflection</span>
+              <textarea id="q2Input" placeholder="Describe your practice reflection..."></textarea>
+            </label>
+            <label class="field">
+              <span id="q3Label">Learning Goal</span>
+              <textarea id="q3Input" placeholder="State your SMART learning goal..."></textarea>
+            </label>
+            <label class="field">
+              <span id="q4Label">Learning Activities &amp; Timeline</span>
+              <textarea id="q4Input" placeholder="List courses, readings, or activities completed..."></textarea>
+            </label>
+            <label class="field">
+              <span id="q5Label">Evaluation &amp; Impact on Practice</span>
+              <textarea id="q5Input" placeholder="Explain how this improved client/patient care..."></textarea>
+            </label>
+            <div class="btn-row">
+              <button type="button" onclick="saveQaEntry()">Save QA Intake Entry</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>3. Completed QA Intake Records</h2>
+            <div id="entriesContainer"></div>
+          </section>
+        </div>
+
+        <section class="card no-print">
+          <h2>Print &amp; PDF Export</h2>
+          <div class="btn-row" style="margin-top:0;">
+            <button type="button" onclick="downloadPDF()">Download Clean PDF</button>
+            <button type="button" class="secondary" onclick="window.print()">Print</button>
+          </div>
+          <div class="status-note">
+            Opportunities and admin tools are automatically excluded from your PDF and printouts.
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: 30-DAY RENTED OPPORTUNITIES -->
+      <div id="oppTabView" class="no-print" style="display:none;">
+        <section class="card">
+          <h2 id="oppHeading">Opportunities for Your Province &amp; Profession</h2>
+          <p class="status-note" style="margin-top:0; margin-bottom:14px;">
+            Active 30-day partner placements matched to your selected jurisdiction and profession.
+          </p>
+          <div id="opportunitiesList"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3: OWNER HOME BASE (VISIBLE ONLY TO OWNER EMAIL) -->
+      <div id="ownerTabView" class="no-print" style="display:none;">
+        <section class="card">
+          <h2>Owner Home Base — Live Audience &amp; Ad Performance</h2>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="num" id="statTotalUsers">0</div>
+              <div class="lbl">Verified Members</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="statActiveSlots">0</div>
+              <div class="lbl">Active 30-Day Slots</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="statTotalImpressions">0</div>
+              <div class="lbl">Total Impressions</div>
+            </div>
+            <div class="stat-box">
+              <div class="num" id="statAvgCtr">0%</div>
+              <div class="lbl">Overall Click Rate (CTR)</div>
+            </div>
+          </div>
+
+          <h3 style="font-size:0.95rem; margin:16px 0 8px;">Verified Audience Breakdown (For Sponsor Sales)</h3>
+          <div id="audienceTableWrap"></div>
+        </section>
+
+        <section class="card">
+          <h2>30-Day Rented Slots &amp; Sponsor Report Links</h2>
+          <p class="status-note" style="margin-top:0; margin-bottom:10px;">
+            Click <strong>Copy Sponsor Link</strong> next to any paid campaign to send the buyer their private 30-day live performance scorecard.
+          </p>
+          <div id="campaignTableWrap"></div>
+        </section>
+
+        <section class="card">
+          <h2>Publish New 30-Day Opportunity Space</h2>
+          <div class="grid">
+            <label class="field">
+              Sponsor / Seller Name
+              <input type="text" id="newSponsorName" placeholder="e.g. MedLearn Canada" />
+            </label>
+            <label class="field">
+              Sponsor Email (Optional)
+              <input type="email" id="newSponsorEmail" placeholder="marketing@sponsor.ca" />
+            </label>
+            <label class="field">
+              30-Day Rental Fee ($ CAD)
+              <input type="number" id="newPricePaid" placeholder="299" />
+            </label>
+            <label class="field">
+              Target Provinces (comma-separated or ALL)
+              <input type="text" id="newTargetProv" value="ALL" placeholder="ON, BC or ALL" />
+            </label>
+            <label class="field">
+              Target Professions (comma-separated or ALL)
+              <input type="text" id="newTargetProf" value="ALL" placeholder="RN, RPN, PT or ALL" />
+            </label>
+          </div>
+          <label class="field">
+            Offer Headline
+            <input type="text" id="newHeadline" placeholder="e.g. Accredited Clinical Refresher & CE Course" />
+          </label>
+          <label class="field">
+            Offer Description
+            <textarea id="newDescription" placeholder="Short description of the course, role, or opportunity..."></textarea>
+          </label>
+          <div class="grid">
+            <label class="field">
+              Button Label
+              <input type="text" id="newCtaLabel" value="View Opportunity" />
+            </label>
+            <label class="field">
+              Destination URL (https://...)
+              <input type="url" id="newDestUrl" placeholder="https://..." />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" onclick="create30DayOpportunity()">Publish 30-Day Slot</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. CONFIGURE YOUR SUPABASE CREDENTIALS & OWNER EMAIL
+    const SUPABASE_URL = 'https://nxhlrdaxoejlnczocxai.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_V-APpULXE_h1QtPteZVQHQ_yj73cX-F';
+    const OWNER_EMAIL = 'mjmarquez.rn.research@gmail.com'.toLowerCase();
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 2. ALL 13 PROVINCES & TERRITORIES QA EVERYDAY TEMPLATES + PROFESSION OVERRIDES
+    const PROVINCIAL_TEMPLATES = {
+      ON: {
+        regulator: 'Ontario — QA Everyday Quality Assurance',
+        q1: 'Practice Standard / Code of Conduct Principle',
+        competencies: [
+          'Medication Practice Standard',
+          'Documentation Practice Standard',
+          'Therapeutic Practitioner-Client Relationship',
+          'Code of Conduct — Principle 1: Respect Clients’ Dignity',
+          'Code of Conduct — Principle 2: Provide Inclusive & Culturally Safe Care',
+          'Code of Conduct — Principle 3: Provide Safe & Competent Care',
+          'Code of Conduct — Principle 4: Work Respectfully with the Health Care Team',
+          'Code of Conduct — Principle 5: Act with Integrity in Clients’ Best Interest',
+          'Code of Conduct — Principle 6: Maintain Public Confidence in the Profession',
+          'Scope of Practice Standard',
+          'Consent & Confidentiality / Privacy'
+        ],
+        q2: 'Practice Reflection (Strengths & Areas for Growth)',
+        q3: 'SMART Learning Goal (Linked to Practice Standards)',
+        q4: 'Learning Activities & Planned Timeline',
+        q5: 'Evaluation & Impact on Practice'
+      },
+      BC: {
+        regulator: 'British Columbia — QA Everyday Quality Assurance',
+        q1: 'Professional / Practice Standard Focus',
+        competencies: [
+          'Standard 1: Professional Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Focused Provision of Service',
+          'Standard 4: Ethical Practice',
+          'Indigenous Cultural Safety, Cultural Humility & Anti-Racism',
+          'Medication Administration Practice Standard',
+          'Documentation Practice Standard',
+          'Privacy and Confidentiality Practice Standard'
+        ],
+        q2: 'Self-Assessment & Multisource Feedback Reflection',
+        q3: 'Professional Development Goal',
+        q4: 'Planned Learning Activities',
+        q5: 'Evaluation of Practice Impact'
+      },
+      AB: {
+        regulator: 'Alberta — QA Everyday Continuing Competence',
+        q1: 'Practice Standard / Competency Indicator',
+        competencies: [
+          'Standard 1: Responsibility and Accountability (1.1–1.9)',
+          'Standard 2: Knowledge-Based Practice (2.1–2.9)',
+          'Standard 3: Ethical Practice (3.1–3.8)',
+          'Standard 4: Service to the Public (4.1–4.8)',
+          'Standard 5: Self-Regulation (5.1–5.5)',
+          'Medication Management & Safety',
+          'Documentation & Health Record Management',
+          'Leadership & Interprofessional Collaboration'
+        ],
+        q2: 'Practice Setting, Role & Rationale for Focus',
+        q3: 'Continuing Competence Learning Objective',
+        q4: 'Completed Learning Activity (Course, Seminar, Resource)',
+        q5: 'Key Takeaway & Practice Implementation'
+      },
+      QC: {
+        regulator: 'Québec — QA Everyday Formation continue',
+        q1: 'Champ d’exercice / Compétence ciblée',
+        competencies: [
+          'Évaluation de la condition physique et mentale d’une personne symptomatique',
+          'Surveillance clinique de la condition des personnes à risques',
+          'Administration et ajustement des médicaments et autres substances',
+          'Documentation clinique et tenue de dossier',
+          'Code de déontologie et confidentialité',
+          'Collaboration interprofessionnelle et leadership clinique',
+          'Prévention et contrôle des infections'
+        ],
+        q2: 'Analyse des besoins de formation (Pratique réflexive)',
+        q3: 'Objectif de développement professionnel',
+        q4: 'Activités de formation suivies (Heures accréditées / non accréditées)',
+        q5: 'Retombées sur la pratique clinique'
+      },
+      MB: {
+        regulator: 'Manitoba — QA Everyday Continuing Competence',
+        q1: 'Entry-Level Competency / Practice Expectation',
+        competencies: [
+          'Practice Expectation 1: Professional Responsibility and Accountability',
+          'Practice Expectation 2: Knowledge-Based Practice',
+          'Practice Expectation 3: Ethical Practice',
+          'Practice Expectation 4: Collaborative Practice',
+          'Medication Administration & Safety',
+          'Documentation & Informed Consent'
+        ],
+        q2: 'Self-Assessment Reflection',
+        q3: 'Annual Learning Plan Goal',
+        q4: 'Learning Activities & Resources',
+        q5: 'Practice Evaluation & Client Outcome'
+      },
+      SK: {
+        regulator: 'Saskatchewan — QA Everyday Continuing Competence',
+        q1: 'Practice Standard / Code of Ethics',
+        competencies: [
+          'Standard 1: Professional Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Ethical Practice',
+          'Standard 4: Service to the Public',
+          'Standard 5: Self-Regulation',
+          'Professional Code of Ethics'
+        ],
+        q2: 'Practice Reflection & Identified Learning Need',
+        q3: 'Learning Goal',
+        q4: 'Learning Activities Completed',
+        q5: 'Application to Practice'
+      },
+      NS: {
+        regulator: 'Nova Scotia — QA Everyday Continuing Competence',
+        q1: 'Standards of Practice / Code of Ethics Indicator',
+        competencies: [
+          'Standard 1: Accountability and Responsibility',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Medication Guidelines & Safety',
+          'Documentation Guidelines'
+        ],
+        q2: 'Self-Reflection & Feedback Summary',
+        q3: 'Learning Goal',
+        q4: 'Learning Plan Activities',
+        q5: 'Evaluation of Practice Change'
+      },
+      NB: {
+        regulator: 'New Brunswick — QA Everyday Continuing Competence',
+        q1: 'Jurisdictional Standard of Practice',
+        competencies: [
+          'Standard 1: Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Medication Administration Standards',
+          'Documentation Standards'
+        ],
+        q2: 'Practice Reflection & Identified Gap',
+        q3: 'Professional Learning Goal',
+        q4: 'Learning Activities & Timeline',
+        q5: 'Practice Impact Evaluation'
+      },
+      PE: {
+        regulator: 'Prince Edward Island — QA Everyday Continuing Competence',
+        q1: 'Standards for Professional Practice',
+        competencies: [
+          'Standard 1: Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Medication Management & Documentation'
+        ],
+        q2: 'Self-Assessment Reflection',
+        q3: 'Learning Goal',
+        q4: 'Completed Learning Activities',
+        q5: 'Impact on Safe, Competent Care'
+      },
+      NL: {
+        regulator: 'Newfoundland & Labrador — QA Everyday Continuing Competence',
+        q1: 'Standards of Practice / Code of Ethics',
+        competencies: [
+          'Standard 1: Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Medication Standards & Documentation'
+        ],
+        q2: 'Self-Assessment & Practice Reflection',
+        q3: 'Learning Goal',
+        q4: 'Learning Activities',
+        q5: 'Practice Application & Evaluation'
+      },
+      NT: {
+        regulator: 'Northwest Territories — QA Everyday Quality Assurance',
+        q1: 'Code of Conduct / Standards of Practice',
+        competencies: [
+          'Standard 1: Professional Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Culturally Safe Care in Northern Communities'
+        ],
+        q2: 'Self-Assessment Reflection (Clinical / Non-Clinical)',
+        q3: 'SMART Professional Development Goal',
+        q4: 'Completed Learning Activities (2+ Activities)',
+        q5: 'Evaluation of Learning Impact with Examples'
+      },
+      NU: {
+        regulator: 'Nunavut — QA Everyday Quality Assurance',
+        q1: 'Code of Conduct / Standards of Practice',
+        competencies: [
+          'Standard 1: Professional Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Client-Centered Practice',
+          'Standard 4: Professional Relationships and Leadership',
+          'Culturally Safe Care in Northern Communities'
+        ],
+        q2: 'Self-Assessment Reflection (Clinical / Non-Clinical)',
+        q3: 'SMART Professional Development Goal',
+        q4: 'Completed Learning Activities (2+ Activities)',
+        q5: 'Evaluation of Learning Impact with Examples'
+      },
+      YT: {
+        regulator: 'Yukon — QA Everyday Continuing Competence',
+        q1: 'Practice Standard / Competency Focus',
+        competencies: [
+          'Standard 1: Responsibility and Accountability',
+          'Standard 2: Knowledge-Based Practice',
+          'Standard 3: Ethical Practice',
+          'Standard 4: Service to the Public',
+          'Standard 5: Self-Regulation'
+        ],
+        q2: 'Practice Reflection & Self-Assessment',
+        q3: 'Learning Goal',
+        q4: 'Learning Activities Completed',
+        q5: 'Impact on Practice'
+      }
+    };
+
+    const PROFESSION_PROFILES = {
+      RN: { label: 'Registered Nurse (RN)' },
+      RPN: { label: 'Registered Practical Nurse / LPN' },
+      NP: { label: 'Nurse Practitioner (NP)' },
+      RPN_PSYCH: { label: 'Registered Psychiatric Nurse (RPN)' },
+      RPh: {
+        label: 'Pharmacist / Pharmacy Tech',
+        q1: 'Pharmacy Practice Standard / Competency Domain',
+        competencies: [
+          'Safe & Accurate Dispensing and Medication Verification',
+          'Clinical Assessment, Drug Therapy Optimization & Counselling',
+          'Code of Ethics, Privacy & Confidentiality',
+          'Quality Assurance, Error Prevention & Continuous Learning',
+          'Interprofessional Collaboration & Scope Expansion'
+        ],
+        sampleComp: 'Safe & Accurate Dispensing and Medication Verification',
+        sampleQ2: 'Reviewed recent dispensing workflow bottlenecks during peak prescription pickup hours and identified a need for structured double-check pauses.',
+        sampleQ3: 'Standardize pre-verification checks for high-alert and look-alike/sound-alike medications to reduce near-misses.',
+        sampleQ4: 'Completed a pharmacy quality assurance webinar and updated our dispensary verification checklist.',
+        sampleQ5: 'Improved prescription accuracy and patient counselling consistency during high-volume shifts.'
+      },
+      PT: {
+        label: 'Physiotherapist (PT)',
+        q1: 'Physiotherapy Competency / Practice Standard',
+        competencies: [
+          'Physiotherapy Assessment, Diagnosis & Clinical Reasoning',
+          'Evidence-Informed Intervention & Safe Progression',
+          'Communication, Informed Consent & Documentation',
+          'Professionalism, Ethics & Risk Management',
+          'Quality Improvement & Continuing Professional Development'
+        ],
+        sampleComp: 'Physiotherapy Assessment, Diagnosis & Clinical Reasoning',
+        sampleQ2: 'Reflected on functional outcome tracking for older adults transitioning out of acute or sub-acute rehabilitation.',
+        sampleQ3: 'Integrate standardized mobility and fall-risk outcome measures consistently at baseline and discharge.',
+        sampleQ4: 'Reviewed current clinical practice guidelines and completed a functional mobility outcomes workshop.',
+        sampleQ5: 'Clearer progress tracking for clients and stronger discharge recommendations with the care team.'
+      },
+      OT: {
+        label: 'Occupational Therapist (OT)',
+        q1: 'Occupational Therapy Competency / Practice Standard',
+        competencies: [
+          'Client-Centered Occupational Assessment & Goal Setting',
+          'Enabling Occupation, Safety & Environmental Adaptation',
+          'Professional Communication, Ethics & Record Keeping',
+          'Collaborative Practice & Care Transitions',
+          'Quality Assurance & Reflective Practice'
+        ],
+        sampleComp: 'Enabling Occupation, Safety & Environmental Adaptation',
+        sampleQ2: 'Noticed variability in home-safety and cognitive-support recommendations during complex care transitions.',
+        sampleQ3: 'Use a structured occupational safety and daily-living checklist prior to discharge or transition planning.',
+        sampleQ4: 'Completed an occupational therapy continuing education module on safe transitions and assistive strategies.',
+        sampleQ5: 'More consistent client-centered care plans and practical support for families and caregivers.'
+      },
+      RD: {
+        label: 'Registered Dietitian (RD)',
+        q1: 'Dietetic Practice Standard / Competency',
+        competencies: [
+          'Nutrition Care Process, Assessment & Evidence-Based Care',
+          'Food Safety, Clinical Nutrition & Therapeutic Planning',
+          'Ethics, Cultural Humility & Client Communication',
+          'Documentation, Privacy & Interprofessional Collaboration',
+          'Continuing Competency & Quality Improvement'
+        ],
+        sampleComp: 'Nutrition Care Process, Assessment & Evidence-Based Care',
+        sampleQ2: 'Identified opportunities to strengthen nutrition risk screening and follow-up clarity for clients with complex needs.',
+        sampleQ3: 'Apply a consistent nutrition screening and care-plan follow-up template across client encounters.',
+        sampleQ4: 'Completed an evidence-based nutrition practice update and peer case reflection.',
+        sampleQ5: 'Earlier identification of nutrition risk and clearer care recommendations shared with the team.'
+      },
+      RRT: {
+        label: 'Respiratory Therapist (RRT)',
+        q1: 'Respiratory Therapy Competency / Practice Standard',
+        competencies: [
+          'Cardiopulmonary Assessment, Airway & Ventilatory Care',
+          'Oxygen Therapy, Aerosol Delivery & Patient Safety',
+          'Infection Prevention, Control & Equipment Readiness',
+          'Clinical Documentation, Ethics & Team Communication',
+          'Continuing Competence & Quality Assurance'
+        ],
+        sampleComp: 'Oxygen Therapy, Aerosol Delivery & Patient Safety',
+        sampleQ2: 'Reviewed inhaler and oxygen-titration education practices to ensure patients and caregivers can demonstrate proper technique.',
+        sampleQ3: 'Incorporate a brief teach-back check on device technique before concluding respiratory teaching.',
+        sampleQ4: 'Reviewed clinical respiratory guidelines and completed a device-technique safety refresher.',
+        sampleQ5: 'Stronger patient confidence with respiratory devices and clearer clinical chart documentation.'
+      },
+      RSW: {
+        label: 'Social Worker (RSW / MSW)',
+        q1: 'Social Work Standard of Practice / Code of Ethics',
+        competencies: [
+          'Ethical Practice, Boundaries, Confidentiality & Consent',
+          'Anti-Oppressive, Culturally Safe & Trauma-Informed Care',
+          'Assessment, Care Planning & Resource Navigation',
+          'Record Keeping, Documentation & Professional Accountability',
+          'Continuing Competence & Reflective Supervision'
+        ],
+        sampleComp: 'Ethical Practice, Boundaries, Confidentiality & Consent',
+        sampleQ2: 'Reflected on documentation clarity and informed-consent conversations during high-stress care transitions.',
+        sampleQ3: 'Use a concise consent and transition-planning checklist to keep documentation consistent and client-focused.',
+        sampleQ4: 'Completed a continuing education session on ethical documentation and trauma-informed practice.',
+        sampleQ5: 'Clearer client communication and more thorough, audit-ready practice notes.'
+      },
+      DDS_RDH: {
+        label: 'Dentist / Dental Hygienist',
+        q1: 'Oral Health Standard / Clinical Competency',
+        competencies: [
+          'Patient Assessment, Informed Consent & Treatment Planning',
+          'Infection Prevention & Control (IPAC) and Sterilization',
+          'Clinical Care Delivery, Prevention & Patient Safety',
+          'Record Keeping, Ethics & Professional Communication',
+          'Quality Assurance & Continuing Education'
+        ],
+        sampleComp: 'Infection Prevention & Control (IPAC) and Sterilization',
+        sampleQ2: 'Audited operatory turnover and instrument-reprocessing steps to verify consistency across team members.',
+        sampleQ3: 'Conduct monthly IPAC spot-checks and reinforce standardized chairside turnover checklists.',
+        sampleQ4: 'Completed an accredited IPAC refresher course and reviewed sterilization guidelines.',
+        sampleQ5: 'Consistent IPAC compliance and documented quality checks across the practice.'
+      },
+      DC: {
+        label: 'Chiropractor (DC)',
+        q1: 'Chiropractic Standard of Practice / Competency',
+        competencies: [
+          'Patient History, Examination, Diagnosis & Informed Consent',
+          'Safe, Evidence-Informed Care & Clinical Modification',
+          'Clinical Record Keeping, Privacy & Communication',
+          'Ethics, Professionalism & Risk Management',
+          'Continuing Competence & Quality Assurance'
+        ],
+        sampleComp: 'Patient History, Examination, Diagnosis & Informed Consent',
+        sampleQ2: 'Reviewed how clinical findings and care-plan modifications are explained and documented for ongoing patients.',
+        sampleQ3: 'Standardize periodic re-evaluation and informed-consent documentation at key milestones.',
+        sampleQ4: 'Completed a clinical assessment and record-keeping continuing education module.',
+        sampleQ5: 'Clearer patient expectations and more complete clinical records.'
+      },
+      RM: {
+        label: 'Midwife (RM)',
+        q1: 'Midwifery Standard of Practice / Competency',
+        competencies: [
+          'Continuity of Care, Informed Choice & Client Partnership',
+          'Antepartum, Intrapartum & Postpartum Clinical Care',
+          'Emergency Preparedness, Safety & Consultation/Transfer',
+          'Documentation, Ethics & Cultural Safety',
+          'Quality Assurance & Continuing Competency'
+        ],
+        sampleComp: 'Continuity of Care, Informed Choice & Client Partnership',
+        sampleQ2: 'Reflected on postpartum and newborn transition discussions to ensure families feel supported after discharge.',
+        sampleQ3: 'Use a structured postpartum transition check-in guide for early-discharge families.',
+        sampleQ4: 'Reviewed midwifery practice standards and completed a perinatal safety learning activity.',
+        sampleQ5: 'More consistent family support and clear documentation of informed-choice discussions.'
+      },
+      OTHER: {
+        label: 'Other Regulated Health Professional',
+        q1: 'Regulated Practice Standard / Competency Focus',
+        competencies: [
+          'Client Safety, Risk Management & Evidence-Informed Care',
+          'Ethical Practice, Consent, Privacy & Confidentiality',
+          'Clinical / Professional Documentation & Communication',
+          'Interprofessional Collaboration & Scope of Practice',
+          'Continuing Competence & Quality Improvement'
+        ],
+        sampleComp: 'Client Safety, Risk Management & Evidence-Informed Care',
+        sampleQ2: 'Identified an area in daily workflow where structured reflection can improve consistency and client safety.',
+        sampleQ3: 'Set a specific, measurable learning goal tied to your annual quality assurance framework.',
+        sampleQ4: 'Complete targeted continuing education, standards review, or peer discussion within your QA cycle.',
+        sampleQ5: 'Document measurable improvements in practice quality and client outcomes.'
+      }
+    };
+
+    const DEMO_ENTRY = [{
+      id: 'demo-1',
+      entry_date: '2026-03-15',
+      q1_response: 'Medication Practice Standard',
+      q2_response: 'Identified a need to minimize interruptions during high-alert medication administration and verification.',
+      q3_response: 'Implement a structured safety check and distraction-free verification routine for high-alert tasks.',
+      q4_response: 'Reviewed applicable practice standards and completed a clinical safety learning module.',
+      q5_response: 'Fewer interruptions, stronger verification habits, and clearer documentation of client care.'
+    }];
+
+    const DEMO_SPONSOR_REPORT = {
+      sponsor_name: 'Ontario Clinical Education Hub',
+      headline: 'Accredited Clinical Safety & Practice Refresher',
+      description: 'Self-paced online CE module for Canadian regulated health professionals. Certificate included.',
+      cta_label: 'View Course Details',
+      destination_url: 'https://example.com',
+      target_provinces: ['ON', 'BC'],
+      target_professions: ['RN', 'RPN', 'NP', 'PT', 'OT', 'RPh'],
+      starts_at: new Date(Date.now() - 8 * 86400000).toISOString(),
+      expires_at: new Date(Date.now() + 22 * 86400000).toISOString(),
+      is_active: true,
+      impressions: 1240,
+      clicks: 84
+    };
+
+    let currentUser = null;
+    let isOwner = false;
+    let isDemoMode = false;
+    let userEntries = [];
+    let loggedImpressions = new Set();
+
+    function getResolvedTemplate(prov, prof) {
+      const base = PROVINCIAL_TEMPLATES[prov] || PROVINCIAL_TEMPLATES.ON;
+      const profCfg = PROFESSION_PROFILES[prof] || PROFESSION_PROFILES.RN;
+      const profLabel = profCfg.label || prof;
+      return {
+        regulator: `${base.regulator} — ${profLabel}`,
+        q1: profCfg.q1 || base.q1,
+        competencies: profCfg.competencies || base.competencies,
+        q2: base.q2,
+        q3: base.q3,
+        q4: base.q4,
+        q5: base.q5,
+        sample: {
+          q2: profCfg.sampleQ2 || DEMO_ENTRY[0].q2_response,
+          q3: profCfg.sampleQ3 || DEMO_ENTRY[0].q3_response,
+          q4: profCfg.sampleQ4 || DEMO_ENTRY[0].q4_response,
+          q5: profCfg.sampleQ5 || DEMO_ENTRY[0].q5_response
+        }
+      };
+    }
+
+    function populateCompetencySelect(selectEl, competencies, includeCustomOption) {
+      const optionsHtml = (competencies || []).map(c =>
+        `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+      ).join('');
+      const customOpt = includeCustomOption
+        ? '<option value="__CUSTOM__">Other / Custom Competency (Type Below)</option>'
+        : '';
+      selectEl.innerHTML = optionsHtml + customOpt;
+    }
+
+    function handleCompetencyChange() {
+      const sel = document.getElementById('q1Select').value;
+      document.getElementById('q1CustomWrap').style.display = sel === '__CUSTOM__' ? 'flex' : 'none';
+    }
+
+    function renderLandingSample() {
+      const prov = document.getElementById('landingProvSelect').value || 'ON';
+      const prof = document.getElementById('landingProfSelect').value || 'RN';
+      const tpl = getResolvedTemplate(prov, prof);
+
+      document.getElementById('landingRegulatorBadge').textContent = tpl.regulator;
+      document.getElementById('landingCompLabel').textContent = tpl.q1;
+
+      const compSelect = document.getElementById('landingCompSelect');
+      populateCompetencySelect(compSelect, tpl.competencies, false);
+      updateLandingCompSample();
+    }
+
+    function updateLandingCompSample() {
+      const prov = document.getElementById('landingProvSelect').value || 'ON';
+      const prof = document.getElementById('landingProfSelect').value || 'RN';
+      const tpl = getResolvedTemplate(prov, prof);
+      const selectedComp = document.getElementById('landingCompSelect').value || tpl.competencies[0];
+
+      const fields = [
+        { label: tpl.q1, val: selectedComp },
+        { label: tpl.q2, val: tpl.sample.q2 },
+        { label: tpl.q3, val: tpl.sample.q3 },
+        { label: tpl.q4, val: tpl.sample.q4 },
+        { label: tpl.q5, val: tpl.sample.q5 }
+      ];
+
+      document.getElementById('landingSampleContainer').innerHTML = fields.map(f => `
+        <div class="entry-block">
+          <div class="entry-block-top">
+            <strong>${escapeHTML(f.label)}</strong>
+            <button type="button" class="copy-btn" onclick="copyText(this, ${JSON.stringify(f.val)})">Copy Sample</button>
+          </div>
+          <div>${escapeHTML(f.val)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadSponsorPortal(token) {
+      document.getElementById('publicLandingView').style.display = 'none';
+      document.getElementById('appWorkspace').style.display = 'none';
+      document.getElementById('demoToggleWrap').style.display = 'none';
+      document.getElementById('previewSponsorBtn').style.display = 'none';
+      document.getElementById('sponsorPortalView').style.display = 'block';
+      document.getElementById('headerSubtitle').textContent = '30-Day Partner Campaign Performance Portal';
+
+      let report = null;
+      if (token === 'demo') {
+        report = DEMO_SPONSOR_REPORT;
+        document.getElementById('exitDemoSponsorBtn').style.display = 'inline-block';
+      } else {
+        const { data, error } = await sb.rpc('get_sponsor_report', { p_token: token });
+        if (error || !data || data.error) {
+          document.getElementById('spSponsorName').textContent = 'Campaign Link Not Found';
+          document.getElementById('spTargetMeta').textContent = (data && data.error) || 'Please verify your campaign link or contact partners@qaeveryday.ca.';
+          return;
+        }
+        report = data;
+      }
+
+      const imp = Number(report.impressions || 0);
+      const clk = Number(report.clicks || 0);
+      const ctr = imp > 0 ? ((clk / imp) * 100).toFixed(2) + '%' : '0.0%';
+      const daysLeft = Math.max(0, Math.ceil((new Date(report.expires_at) - new Date()) / 86400000));
+      const active = report.is_active && daysLeft > 0;
+
+      const badge = document.getElementById('spStatusBadge');
+      badge.className = active ? 'status-pill-active' : 'status-pill-ended';
+      badge.textContent = active ? `ACTIVE — ${daysLeft} Days Remaining` : 'COMPLETED — 30-Day Term Ended';
+
+      document.getElementById('spSponsorName').textContent = report.sponsor_name + ' — Campaign Scorecard';
+      document.getElementById('spTargetMeta').textContent =
+        `Target: ${(report.target_provinces || ['ALL']).join(', ')} • ${(report.target_professions || ['ALL']).join(', ')} • 30-Day Placement`;
+      document.getElementById('spImpressions').textContent = imp.toLocaleString();
+      document.getElementById('spClicks').textContent = clk.toLocaleString();
+      document.getElementById('spCtr').textContent = ctr;
+      document.getElementById('spDaysLeft').textContent = daysLeft + 'd';
+
+      document.getElementById('spPreviewBadge').textContent = '30-Day Sponsored Partner • ' + report.sponsor_name;
+      document.getElementById('spPreviewHeadline').textContent = report.headline;
+      document.getElementById('spPreviewDesc').textContent = report.description;
+      const linkEl = document.getElementById('spPreviewLink');
+      linkEl.textContent = report.cta_label || 'View Opportunity';
+      linkEl.href = report.destination_url || '#';
+    }
+
+    function openDemoSponsorPortal() {
+      loadSponsorPortal('demo');
+    }
+
+    function exitDemoSponsorPortal() {
+      document.getElementById('sponsorPortalView').style.display = 'none';
+      document.getElementById('previewSponsorBtn').style.display = 'inline-block';
+      document.getElementById('headerSubtitle').textContent = 'Canada-Wide Quality Assurance & Practice Reflection Portal';
+      if (currentUser) {
+        document.getElementById('demoToggleWrap').style.display = 'inline-flex';
+        document.getElementById('appWorkspace').style.display = 'block';
+      } else {
+        document.getElementById('publicLandingView').style.display = 'block';
+      }
+    }
+
+    async function sendVerificationCode() {
+      const email = document.getElementById('authEmailInput').value.trim();
+      if (!email) return;
+      document.getElementById('authStatusMsg').textContent = 'Sending verification code...';
+      const { error } = await sb.auth.signInWithOtp({ email });
+      if (error) {
+        document.getElementById('authStatusMsg').textContent = error.message;
+        return;
+      }
+      document.getElementById('emailStep').style.display = 'none';
+      document.getElementById('otpStep').style.display = 'block';
+      document.getElementById('authStatusMsg').textContent = 'Check your email for the 6-digit verification code.';
+    }
+
+    async function verifyEmailCode() {
+      const email = document.getElementById('authEmailInput').value.trim();
+      const token = document.getElementById('authOtpInput').value.trim();
+      if (!email || !token) return;
+      document.getElementById('authStatusMsg').textContent = 'Verifying...';
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+      if (error) {
+        document.getElementById('authStatusMsg').textContent = error.message;
+        return;
+      }
+      if (data.user) await initializeSession(data.user);
+    }
+
+    function resetAuthForm() {
+      document.getElementById('emailStep').style.display = 'block';
+      document.getElementById('otpStep').style.display = 'none';
+      document.getElementById('authStatusMsg').textContent = '';
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function initializeSession(user) {
+      currentUser = user;
+      isOwner = (user.email || '').toLowerCase() === OWNER_EMAIL;
+
+      document.getElementById('publicLandingView').style.display = 'none';
+      document.getElementById('appWorkspace').style.display = 'block';
+      document.getElementById('demoToggleWrap').style.display = 'inline-flex';
+      document.getElementById('signOutBtn').style.display = 'inline-block';
+      if (isOwner) {
+        document.getElementById('tabOwnerBtn').style.display = 'inline-block';
+      }
+
+      let { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (!profile) {
+        const newProf = {
+          id: user.id,
+          email: user.email,
+          full_name: '',
+          province: document.getElementById('landingProvSelect').value || 'ON',
+          profession: document.getElementById('landingProfSelect').value || 'RN'
+        };
+        await sb.from('profiles').insert(newProf);
+        profile = newProf;
+      }
+
+      document.getElementById('provinceSelect').value = profile.province || 'ON';
+      document.getElementById('professionSelect').value = profile.profession || 'RN';
+      document.getElementById('userName').value = profile.full_name || '';
+      document.getElementById('qaYear').value = new Date().getFullYear();
+
+      applyTemplateLabels();
+      await loadQaEntries();
+    }
+
+    async function saveProfile() {
+      if (!currentUser || isDemoMode) return;
+      const province = document.getElementById('provinceSelect').value;
+      const profession = document.getElementById('professionSelect').value;
+      const full_name = document.getElementById('userName').value.trim();
+
+      applyTemplateLabels();
+      await sb.from('profiles').update({ province, profession, full_name }).eq('id', currentUser.id);
+      document.getElementById('profileSaveNote').textContent = 'Saved (' + province + ' • ' + profession + ')';
+    }
+
+    function applyTemplateLabels() {
+      const prov = document.getElementById('provinceSelect').value || 'ON';
+      const prof = document.getElementById('professionSelect').value || 'RN';
+      const name = document.getElementById('userName').value.trim();
+      const year = document.getElementById('qaYear').value;
+      const tpl = getResolvedTemplate(prov, prof);
+
+      document.getElementById('regulatorBadge').textContent = tpl.regulator;
+      document.getElementById('q1Label').textContent = tpl.q1;
+      populateCompetencySelect(document.getElementById('q1Select'), tpl.competencies, true);
+      handleCompetencyChange();
+
+      document.getElementById('q2Label').textContent = tpl.q2;
+      document.getElementById('q3Label').textContent = tpl.q3;
+      document.getElementById('q4Label').textContent = tpl.q4;
+      document.getElementById('q5Label').textContent = tpl.q5;
+
+      const meta = [name, prof + ' (' + prov + ')', 'QA Year: ' + year].filter(Boolean).join(' | ');
+      document.getElementById('pdfSubtitle').textContent = meta + ' — ' + tpl.regulator;
+    }
+
+    async function loadQaEntries() {
+      const { data } = await sb
+        .from('qa_entries')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+      userEntries = data || [];
+      renderEntries();
+    }
+
+    async function saveQaEntry() {
+      if (!currentUser || isDemoMode) return;
+      const province = document.getElementById('provinceSelect').value;
+      const profession = document.getElementById('professionSelect').value;
+      const qa_year = parseInt(document.getElementById('qaYear').value, 10) || new Date().getFullYear();
+      const entry_date = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+
+      const selectedComp = document.getElementById('q1Select').value;
+      const q1_response = selectedComp === '__CUSTOM__'
+        ? document.getElementById('q1CustomInput').value.trim()
+        : selectedComp;
+
+      const payload = {
+        user_id: currentUser.id,
+        province,
+        profession,
+        qa_year,
+        entry_date,
+        q1_response,
+        q2_response: document.getElementById('q2Input').value.trim(),
+        q3_response: document.getElementById('q3Input').value.trim(),
+        q4_response: document.getElementById('q4Input').value.trim(),
+        q5_response: document.getElementById('q5Input').value.trim()
+      };
+
+      if (!payload.q2_response && !payload.q3_response && !payload.q4_response) {
+        alert('Please complete at least one reflection or learning goal field before saving.');
+        return;
+      }
+
+      const { error } = await sb.from('qa_entries').insert(payload);
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      document.getElementById('q1CustomInput').value = '';
+      ['q2Input', 'q3Input', 'q4Input', 'q5Input'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      await loadQaEntries();
+    }
+
+    async function deleteEntry(id) {
+      if (isDemoMode || !confirm('Delete this QA record?')) return;
+      await sb.from('qa_entries').delete().eq('id', id);
+      await loadQaEntries();
+    }
+
+    function copyText(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderEntries() {
+      const prov = document.getElementById('provinceSelect').value || 'ON';
+      const prof = document.getElementById('professionSelect').value || 'RN';
+      const tpl = getResolvedTemplate(prov, prof);
+      const list = isDemoMode ? DEMO_ENTRY : userEntries;
+      const container = document.getElementById('entriesContainer');
+
+      if (!list.length) {
+        container.innerHTML = '<div class="status-note" style="text-align:center; padding:18px;">No QA records yet. Select a competency above and complete your reflection, or toggle <strong>Demo Intake</strong> at the top.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => {
+        const fields = [
+          { label: tpl.q1, val: item.q1_response },
+          { label: tpl.q2, val: item.q2_response },
+          { label: tpl.q3, val: item.q3_response },
+          { label: tpl.q4, val: item.q4_response },
+          { label: tpl.q5, val: item.q5_response }
+        ].filter(f => f.val);
+
+        return `
+          <article class="entry-item">
+            <div class="entry-header">
+              <div>
+                <strong>${escapeHTML(tpl.regulator)}</strong>
+                <div class="status-note" style="margin-top:2px;">Date: ${escapeHTML(item.entry_date)}</div>
+              </div>
+              ${isDemoMode ? '' : `<button type="button" class="danger no-print" onclick="deleteEntry('${escapeHTML(item.id)}')">Delete</button>`}
+            </div>
+            ${fields.map(f => `
+              <div class="entry-block">
+                <div class="entry-block-top">
+                  <strong>${escapeHTML(f.label)}</strong>
+                  <button type="button" class="copy-btn no-print" onclick="copyText(this, ${JSON.stringify(f.val)})">Copy Answer</button>
+                </div>
+                <div>${escapeHTML(f.val)}</div>
+              </div>
+            `).join('')}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleDemo(checked) {
+      isDemoMode = checked;
+      document.getElementById('entryFormSection').style.display = checked ? 'none' : 'block';
+      renderEntries();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('qaTabView').style.display = tab === 'qa' ? 'block' : 'none';
+      document.getElementById('oppTabView').style.display = tab === 'opp' ? 'block' : 'none';
+      document.getElementById('ownerTabView').style.display = tab === 'owner' ? 'block' : 'none';
+
+      document.getElementById('tabQaBtn').classList.toggle('active', tab === 'qa');
+      document.getElementById('tabOppBtn').classList.toggle('active', tab === 'opp');
+      document.getElementById('tabOwnerBtn').classList.toggle('active', tab === 'owner');
+
+      if (tab === 'opp') loadOpportunities();
+      if (tab === 'owner' && isOwner) loadOwnerDashboard();
+    }
+
+    async function loadOpportunities() {
+      const prov = document.getElementById('provinceSelect').value;
+      const prof = document.getElementById('professionSelect').value;
+      document.getElementById('oppHeading').textContent = 'Opportunities for ' + prof + ' in ' + prov;
+
+      const { data } = await sb.from('opportunities').select('*').order('created_at', { ascending: false });
+      const matched = (data || []).filter(o =>
+        (o.target_provinces.includes('ALL') || o.target_provinces.includes(prov)) &&
+        (o.target_professions.includes('ALL') || o.target_professions.includes(prof))
+      );
+
+      const list = document.getElementById('opportunitiesList');
+      if (!matched.length) {
+        list.innerHTML = '<div class="status-note">No active 30-day sponsored placements for this province/profession right now.</div>';
+        return;
+      }
+
+      list.innerHTML = matched.map(o => `
+        <div class="opp-card">
+          <div class="opp-badge">30-Day Sponsored Partner • ${escapeHTML(o.sponsor_name)}</div>
+          <h3 style="margin:0 0 4px; font-size:1rem; color:#0c4a6e;">${escapeHTML(o.headline)}</h3>
+          <p style="margin:0; font-size:0.9rem; color:#334155;">${escapeHTML(o.description)}</p>
+          <a class="opp-link" href="${escapeHTML(o.destination_url)}" target="_blank" rel="noopener noreferrer" onclick="trackOppEvent('${o.id}', 'click')">${escapeHTML(o.cta_label)}</a>
+        </div>
+      `).join('');
+
+      for (const o of matched) {
+        if (!loggedImpressions.has(o.id)) {
+          loggedImpressions.add(o.id);
+          trackOppEvent(o.id, 'impression');
+        }
+      }
+    }
+
+    async function trackOppEvent(opportunityId, eventType) {
+      if (!currentUser) return;
+      await sb.from('opportunity_events').insert({
+        opportunity_id: opportunityId,
+        user_id: currentUser.id,
+        event_type: eventType,
+        province: document.getElementById('provinceSelect').value,
+        profession: document.getElementById('professionSelect').value
+      });
+    }
+
+    async function loadOwnerDashboard() {
+      if (!isOwner) return;
+
+      const [{ data: profiles }, { data: opps }, { data: events }] = await Promise.all([
+        sb.from('profiles').select('province, profession'),
+        sb.from('opportunities').select('*').order('created_at', { ascending: false }),
+        sb.from('opportunity_events').select('opportunity_id, event_type')
+      ]);
+
+      const allProfiles = profiles || [];
+      const allOpps = opps || [];
+      const allEvents = events || [];
+
+      const totalImp = allEvents.filter(e => e.event_type === 'impression').length;
+      const totalClk = allEvents.filter(e => e.event_type === 'click').length;
+      const overallCtr = totalImp > 0 ? ((totalClk / totalImp) * 100).toFixed(1) + '%' : '0%';
+      const activeCount = allOpps.filter(o => o.is_active && new Date(o.expires_at) > new Date()).length;
+
+      document.getElementById('statTotalUsers').textContent = allProfiles.length;
+      document.getElementById('statActiveSlots').textContent = activeCount;
+      document.getElementById('statTotalImpressions').textContent = totalImp;
+      document.getElementById('statAvgCtr').textContent = overallCtr;
+
+      const counts = {};
+      allProfiles.forEach(p => {
+        const key = (p.province || 'ON') + ' — ' + (p.profession || 'RN');
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      const audRows = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([seg, cnt]) => `<tr><td>${escapeHTML(seg)}</td><td><strong>${cnt}</strong></td></tr>`)
+        .join('');
+
+      document.getElementById('audienceTableWrap').innerHTML = audRows
+        ? `<table><thead><tr><th>Province &amp; Profession</th><th>Verified Members</th></tr></thead><tbody>${audRows}</tbody></table>`
+        : '<div class="status-note">No verified members yet.</div>';
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const campRows = allOpps.map(o => {
+        const imp = allEvents.filter(e => e.opportunity_id === o.id && e.event_type === 'impression').length;
+        const clk = allEvents.filter(e => e.opportunity_id === o.id && e.event_type === 'click').length;
+        const ctr = imp > 0 ? ((clk / imp) * 100).toFixed(1) + '%' : '0%';
+        const daysLeft = Math.max(0, Math.ceil((new Date(o.expires_at) - new Date()) / 86400000));
+        const reportUrl = `${baseUrl}?report=${o.report_token}`;
+        return `
+          <tr>
+            <td><strong>${escapeHTML(o.sponsor_name)}</strong><br><span style="font-size:0.78rem; color:#475569;">${escapeHTML(o.headline)}</span></td>
+            <td>${escapeHTML(o.target_provinces.join(','))} / ${escapeHTML(o.target_professions.join(','))}</td>
+            <td>$${Number(o.price_paid_cad || 0).toFixed(0)}</td>
+            <td>${daysLeft}d left</td>
+            <td>${imp} / ${clk} (<strong>${ctr}</strong>)</td>
+            <td><button type="button" class="copy-btn" onclick="copyText(this, ${JSON.stringify(reportUrl)})">Copy Sponsor Link</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('campaignTableWrap').innerHTML = campRows
+        ? `<table><thead><tr><th>Sponsor</th><th>Target</th><th>Paid</th><th>Term</th><th>Views / Clicks (CTR)</th><th>Buyer Portal</th></tr></thead><tbody>${campRows}</tbody></table>`
+        : '<div class="status-note">No 30-day slots published yet.</div>';
+    }
+
+    async function create30DayOpportunity() {
+      if (!isOwner) return;
+      const sponsor_name = document.getElementById('newSponsorName').value.trim();
+      const sponsor_email = document.getElementById('newSponsorEmail').value.trim();
+      const headline = document.getElementById('newHeadline').value.trim();
+      const description = document.getElementById('newDescription').value.trim();
+      const destination_url = document.getElementById('newDestUrl').value.trim();
+      const cta_label = document.getElementById('newCtaLabel').value.trim() || 'View Opportunity';
+      const price_paid_cad = parseFloat(document.getElementById('newPricePaid').value) || 0;
+
+      const target_provinces = document.getElementById('newTargetProv').value
+        .split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      const target_professions = document.getElementById('newTargetProf').value
+        .split(',').map(s => s.trim()).filter(Boolean);
+
+      if (!sponsor_name || !headline || !destination_url) {
+        alert('Please enter Sponsor Name, Headline, and Destination URL.');
+        return;
+      }
+
+      const starts_at = new Date();
+      const expires_at = new Date(starts_at.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      const { error } = await sb.from('opportunities').insert({
+        sponsor_name,
+        sponsor_email,
+        headline,
+        description,
+        cta_label,
+        destination_url,
+        price_paid_cad,
+        target_provinces: target_provinces.length ? target_provinces : ['ALL'],
+        target_professions: target_professions.length ? target_professions : ['ALL'],
+        starts_at: starts_at.toISOString(),
+        expires_at: expires_at.toISOString(),
+        is_active: true
+      });
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      alert('30-day Opportunity slot published! Use "Copy Sponsor Link" in the table below to send the buyer their live report URL.');
+      ['newSponsorName', 'newSponsorEmail', 'newHeadline', 'newDescription', 'newDestUrl', 'newPricePaid'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      await loadOwnerDashboard();
+    }
+
+    function downloadPDF() {
+      const element = document.getElementById('printable-area');
+      const prov = document.getElementById('provinceSelect').value;
+      const prof = document.getElementById('professionSelect').value;
+      document.body.classList.add('exporting-pdf');
+
+      html2pdf()
+        .set({
+          margin: 0.45,
+          filename: `QA-Everyday-${prov}-${prof}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        })
+        .from(element)
+        .save()
+        .then(() => document.body.classList.remove('exporting-pdf'))
+        .catch(() => {
+          document.body.classList.remove('exporting-pdf');
+          window.print();
+        });
+    }
+
+    document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+    renderLandingSample();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const reportToken = urlParams.get('report');
+
+    if (reportToken) {
+      loadSponsorPortal(reportToken);
+    } else {
+      sb.auth.getSession().then(({ data: { session } }) => {
+        if (session && session.user) {
+          initializeSession(session.user);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
